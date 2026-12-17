@@ -4,6 +4,8 @@
 
 在线演示：https://py32t020-pin-check.app.workbuddy.host/?sharecode=MSZQWUHKDH
 
+飞书同步文档（需求、迭代历史、推进过程）：https://rcn5ch61f4jf.feishu.cn/docx/YGXXdkPw4oAdALx4tNKcs86inEe
+
 ## 核心能力
 
 - **封装引脚图**：QFN/SOP 等顶视图，28 脚全标出，点击看该脚全部复用功能；支持任意脚数（按四边均分排布）。
