@@ -80,6 +80,7 @@ button{background:var(--panel2);color:var(--text);border:1px solid var(--border2
 button:hover{border-color:var(--accent);color:var(--accent)}
 button.primary{background:#1f6feb;color:#fff;border-color:#1f6feb}
 button.primary:hover{background:#388bfd;color:#fff}
+button.danger:hover{border-color:var(--danger);color:var(--danger)}
 footer{margin-top:26px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:14px}
 footer p{margin:4px 0}
 .full{grid-column:1/-1}
@@ -134,7 +135,7 @@ footer p{margin:4px 0}
 .color-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;flex-wrap:wrap}
 .color-row input[type=color]{width:36px;height:28px;padding:0;border:1px solid var(--border2);border-radius:6px;background:transparent;cursor:pointer}
 .color-row .nm{flex:1;min-width:90px}
-.color-row .pins{width:92px;flex:none}
+.color-row .pins{width:92px}
 .color-row .note{color:var(--muted);font-size:11px;flex-basis:100%}
 </style>
 </head>
@@ -157,7 +158,7 @@ footer p{margin:4px 0}
       <button id="impExport">导出工程 JSON</button>
     </div>
     <div class="dropzone" id="dropzone">拖拽 <b>PDF / 工程 JSON / 引脚 CSV / 提取文本</b> 到此处，或点击选择文件<input type="file" id="impFile" hidden accept=".pdf,.json,.csv,.txt,.md"></div>
-    <div class="imp-status" id="impStatus">支持四种输入：① 工程 JSON（本页导出，完整还原，含要点/规格书说明）② 引脚 CSV（脚号,引脚,端口结构,全部可选功能）③ 数据手册 PDF/TXT（抽取引脚、功能与要点）④ 手册链接。导入后全页内容（标题、来源、要点、封装、图例、表格、配置）一次性替换为新数据，确保完全匹配。</div>
+    <div class="imp-status" id="impStatus">支持四种输入：① 工程 JSON（本页导出，完整还原）② 引脚 CSV（脚号,引脚,端口结构,全部可选功能）③ 数据手册文本/PDF（自动抽取引脚与功能）④ 手册链接。解析后直接生成全新图。</div>
     <div class="imp-help">提示：链接导入受目标站点跨域策略限制，失败时请下载文件后拖拽。PDF 解析需联网加载解析库。导入会替换当前工程，建议先“导出工程 JSON”留档。</div>
   </div>
 
@@ -229,25 +230,17 @@ footer p{margin:4px 0}
   </div>
 </div>
 
-<footer id="footer"></footer>
+<footer>
+  <p id="fNote1"></p>
+  <p>行业色标：红 VCC 电源 / 绿 GND 地 / 黄 RESET 复位 / 橙 SWCLK 时钟 / 蓝 SWD 数据 — 特殊引脚在封装图上常亮，可自定义。</p>
+  <p id="fNote2"></p>
+</footer>
 </div>
 
 <script>
-/* ================= 默认工程数据（PY32T020） ================= */
+/* ================= 默认工程数据 ================= */
 const DEFAULT_DATA={
-  chip:{
-    name:'PY32T020',pkg:'QFN28',part:'G1xU7',core:'Puya Cortex-M0+',
-    src:'PY32T020 系列数据手册 V1.2 — 表 3-2 引脚定义、表 3-3~3-5 复用功能映射',
-    note:'封装物理位置以手册图 3-1 为准。',
-    voltage:'工作电压 1.8~5.5V，可直接 5V 供电',
-    notes:[
-      'TK 触摸功能与 GPIO 数字功能不能同时打开 — 做触摸的脚不要再分配 UART/PWM/I²C/GPIO。',
-      'PF5 是触摸电容脚 TK_CMOD，必须外接电容到地，不能挪作普通 IO。',
-      'PF3/PF4 出厂默认为 SWCLK/SWDIO、PF2 默认为 NRST，均可经 option byte 改作 GPIO；占用会失去调试/复位功能。',
-      'I²C 为合封 EEPROM 用法时内部可配 4.7kΩ 上拉；普通外接器件需自行加上拉电阻。1.8~5.5V 可直接 5V 供电。'
-    ],
-    pairing:'UART Pin15/16、PWM Pin12/13、触摸 Pin9/10/11 相邻；I²C SCL Pin23 / SDA Pin20。'
-  },
+  chip:{name:'PY32T020',pkg:'QFN28',part:'G1xU7',core:'Puya Cortex-M0+',src:'PY32T020 系列数据手册 V1.2 — 表 3-2 引脚定义、表 3-3~3-5 复用功能映射',note:'封装物理位置以手册图 3-1 为准。'},
   cats:[
     {k:'PWR',label:'电源/地',c:'#c9d1d9'},
     {k:'GPIO',label:'GPIO',c:'#8b949e'},
@@ -285,7 +278,7 @@ const DEFAULT_DATA={
     {pin:13,name:'PA4',port:'COM',funcs:[{k:'SPI',n:'SPI_NSS'},{k:'CMP',n:'CMP2_INP'},{k:'ADC',n:'ADC_IN4'},{k:'TOUCH',n:'TK_IN15'},{k:'UART',n:'UART2_TX'},{k:'PWM',n:'TIM1_CH3'},{k:'CLK',n:'RTC_OUT'}]},
     {pin:14,name:'PA5',port:'COM_C',funcs:[{k:'SPI',n:'SPI_SCK'},{k:'CMP',n:'CMP2_INP'},{k:'ADC',n:'ADC_IN5'},{k:'TOUCH',n:'TK_IN14'},{k:'UART',n:'UART2_RX'},{k:'PWM',n:'TIM1_CH2'},{k:'CLK',n:'MCO'}]},
     {pin:15,name:'PA6',port:'COM_C',funcs:[{k:'SPI',n:'SPI_MISO'},{k:'ADC',n:'ADC_IN6'},{k:'TOUCH',n:'TK_IN13'},{k:'UART',n:'UART1_TX'},{k:'PWM',n:'TIM1_BKIN'},{k:'PWM',n:'TIM1_CH1'},{k:'CMP',n:'CMP1_OUT'}]},
-    {pin:16,name:'PA7',port:'COM_C / COM_P',funcs:[{k:'SPI',n:'SPI_MOSI'},{k:'ADC',n:'ADC_IN7'},{k:'TOUCH',n:'TK_IN12'},{k:'UART',n:'UART1_RX'},{k:'PWM',n:'TIM1_CH1N'},{k:'CLK',n:'RTC_OUT'},{k:'CMP',n:'CMP2_OUT'},{k:'CLK',n:'EVENTOUT'}]},
+    {pin:16,name:'PA7',port:'COM_C',funcs:[{k:'SPI',n:'SPI_MOSI'},{k:'ADC',n:'ADC_IN7'},{k:'TOUCH',n:'TK_IN12'},{k:'UART',n:'UART1_RX'},{k:'PWM',n:'TIM1_CH1N'},{k:'CLK',n:'RTC_OUT'},{k:'CMP',n:'CMP2_OUT'},{k:'CLK',n:'EVENTOUT'}]},
     {pin:17,name:'PB0',port:'COM',funcs:[{k:'SPI',n:'SPI_NSS'},{k:'ADC',n:'ADC_IN8'},{k:'TOUCH',n:'TK_IN11'},{k:'UART',n:'UART2_TX'},{k:'PWM',n:'TIM1_CH2N'},{k:'CMP',n:'CMP1_OUT'}]},
     {pin:18,name:'PB1',port:'COM',funcs:[{k:'UART',n:'UART2_RX'},{k:'CMP',n:'CMP1_INM'},{k:'ADC',n:'ADC_IN9'},{k:'TOUCH',n:'TK_IN10'},{k:'PWM',n:'TIM1_CH3N'},{k:'CLK',n:'EVENTOUT'}]},
     {pin:19,name:'PB2',port:'COM_C',funcs:[{k:'SPI',n:'SPI_MISO'},{k:'CMP',n:'CMP1_INP'},{k:'TOUCH',n:'TK_IN9'},{k:'UART',n:'UART3_RX'},{k:'PWM',n:'TIM14_CH1'}]},
@@ -321,7 +314,7 @@ const DEFAULT_DATA={
 };
 
 /* ================= 状态 ================= */
-const LSKEY='pincheck_project_v2';
+const LSKEY='pincheck_project_v1';
 const clone=x=>JSON.parse(JSON.stringify(x));
 function loadLocal(){try{const s=localStorage.getItem(LSKEY);if(s){const d=JSON.parse(s);if(d&&d.pins&&d.pins.length)return d;}}catch(e){}return null;}
 function saveLocal(){try{localStorage.setItem(LSKEY,JSON.stringify(DATA));}catch(e){}}
@@ -346,23 +339,17 @@ function reqTest(r,p){
   try{return hasName(p,new RegExp(r.fn));}catch(e){return false;}
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function cOf(k){return CMAP[k]||{label:k,c:'#8b949e'};}
 
-/* ================= 头部 / 要点（随数据重建） ================= */
+/* ================= 头部 ================= */
 function buildHeader(){
-  const ch=DATA.chip||{};
-  document.title=(ch.name||'芯片')+' '+(ch.pkg||'')+' 引脚功能核对图';
-  document.getElementById('hTitle').innerHTML=esc(ch.name||'芯片')+' '+esc(ch.pkg||'')+' 引脚功能核对图 <span class="badge">交互式 · 数据驱动 · 可导入</span>';
-  document.getElementById('hSub').textContent=(ch.core?esc(ch.core)+' · ':'')+'点击引脚看全部功能 · 导入手册/数据直接生成新内容 · 编辑配置与色标实时同步到图';
-  document.getElementById('hSrc').textContent='数据来源：'+(ch.src||'导入数据')+' · 封装 '+(ch.pkg||'')+' / '+(ch.part||'')+'。'+(ch.note||'');
-  document.getElementById('pkgSub').textContent=(ch.pkg||'')+' 顶视图 · 点击引脚';
+  document.title=DATA.chip.name+' '+DATA.chip.pkg+' 引脚功能核对图';
+  document.getElementById('hTitle').innerHTML=esc(DATA.chip.name)+' '+esc(DATA.chip.pkg)+' 引脚功能核对图 <span class="badge">交互式 · 数据驱动 · 可导入</span>';
+  document.getElementById('hSub').textContent=esc(DATA.chip.core||'')+' · 点击引脚看全部功能 · 导入手册/数据直接生成新内容 · 编辑配置与色标实时同步到图';
+  document.getElementById('hSrc').textContent='数据来源：'+(DATA.chip.src||'')+' · 封装 '+(DATA.chip.pkg||'')+' / '+(DATA.chip.part||'')+'。'+(DATA.chip.note||'');
+  document.getElementById('pkgSub').textContent=(DATA.chip.pkg||'')+' 顶视图 · 点击引脚';
   document.getElementById('tblSub').textContent=DATA.pins.length+' 脚 · 点击表头排序';
-  const notes=(ch.notes||[]).map((n,i)=>'<p>要点 '+(i+1)+'：'+esc(n)+'</p>').join('');
-  document.getElementById('footer').innerHTML=
-    notes+
-    '<p>行业色标：'+DATA.special.map(s=>s.c+' '+esc(s.label)+'（脚 '+((s.pins||[]).join(',')||'无')+'）').join(' / ')+' — 特殊引脚在封装图上常亮，可自定义。</p>'+
-    '<p>推荐配对方案：'+esc(ch.pairing||'同组信号相邻排布，便于布线。')+'</p>'+
-    '<p>布线显示：已配置脚在图上呼吸高亮，配对脚之间以同色流动连线指示走向；下方清单可编辑增删、逐项取消、全部取消或重置。</p>';
+  document.getElementById('fNote1').textContent='要点：TK 触摸功能与 GPIO 数字功能不能同时打开；触摸电容脚需外接电容；调试/复位脚可经 option byte 改作 GPIO，占用会失去调试/复位功能。';
+  document.getElementById('fNote2').textContent='推荐方案：同组信号相邻排布，便于布线；已配置脚在图上呼吸高亮，配对脚之间以同色流动连线指示走向；下方清单可编辑增删、逐项取消、全部取消或重置。';
 }
 
 /* ================= 封装图 ================= */
@@ -375,16 +362,18 @@ function padPos(pin){
 }
 function padCenter(pin){const q=padPos(pin);return{x:q.x+q.w/2,y:q.y+q.h/2};}
 function buildPkg(){
-  const svg=document.getElementById('pkg'),ch=DATA.chip||{};
+  const svg=document.getElementById('pkg');
   let s='<rect class="chipbody" x="140" y="140" width="240" height="240" rx="12"/>';
   s+='<circle class="pin1dot" cx="153" cy="153" r="5"/>';
-  s+='<text class="chiptxt" x="260" y="238">'+esc(ch.name||'')+'</text>';
-  s+='<text class="chiptxt2" x="260" y="266">'+esc(ch.pkg||'')+' · '+esc(ch.part||'')+'</text>';
-  s+='<text class="chiptxt2" x="260" y="290">'+esc(ch.core||'')+'</text>';
+  s+='<text class="chiptxt" x="260" y="238">'+esc(DATA.chip.name)+'</text>';
+  s+='<text class="chiptxt2" x="260" y="266">'+esc(DATA.chip.pkg)+' · '+esc(DATA.chip.part||'')+'</text>';
+  s+='<text class="chiptxt2" x="260" y="290">'+esc(DATA.chip.core||'')+'</text>';
   DATA.pins.forEach(p=>{
     const q=padPos(p.pin);
-    s+='<g class="pad" data-pin="'+p.pin+'"><rect x="'+q.x+'" y="'+q.y+'" width="'+q.w+'" height="'+q.h+'" rx="4"/>';
-    s+='<text x="'+q.lx+'" y="'+q.ly+'" text-anchor="'+q.an+'">'+p.pin+' '+esc(p.name)+'</text></g>';
+    s+='<g class="pad" data-pin="'+p.pin+'">';
+    s+='<rect x="'+q.x+'" y="'+q.y+'" width="'+q.w+'" height="'+q.h+'" rx="4"/>';
+    s+='<text x="'+q.lx+'" y="'+q.ly+'" text-anchor="'+q.an+'">'+p.pin+' '+esc(p.name)+'</text>';
+    s+='</g>';
   });
   s+='<g id="routes" style="pointer-events:none"></g>';
   svg.innerHTML=s;
@@ -406,7 +395,7 @@ function renderDetail(p){
   if(swd)h+='<div class="d-note">此脚出厂默认作调试口 '+esc(swd.n.split(' ')[0])+'，可被占用为 GPIO（会失去调试功能）。</div>';
   if(nrst)h+='<div class="d-note">此脚默认作 NRST 复位，可经 option byte 改作 GPIO。</div>';
   h+='<div class="flist">';
-  p.funcs.forEach(f=>{const c=cOf(f.k);h+='<div class="frow"><span class="tag" style="background:'+c.c+'22;color:'+c.c+'">'+esc(c.label)+'</span><span class="fname">'+esc(f.n)+'</span></div>';});
+  p.funcs.forEach(f=>{const c=CMAP[f.k]||{label:f.k,c:'#8b949e'};h+='<div class="frow"><span class="tag" style="background:'+c.c+'22;color:'+c.c+'">'+esc(c.label)+'</span><span class="fname">'+esc(f.n)+'</span></div>';});
   h+='</div>';
   if(p.port!=='S 电源'&&p.port!=='G 地')h+='<div class="d-note" style="color:var(--muted)">通用：所有 IO 均可作 GPIO，且支持外部中断；TK 与 GPIO 数字功能不可同时开启。</div>';
   document.getElementById('detail').innerHTML=h;
@@ -423,8 +412,8 @@ function buildLegend(){
 function pinMatches(p){
   if(!activeCats.size)return null;
   for(const k of activeCats){
-    if(k==='GPIO'){if(p.port!=='S 电源'&&p.port!=='G 地')return cOf(k);}
-    else if(has(p,k))return cOf(k);
+    if(k==='GPIO'){if(p.port!=='S 电源'&&p.port!=='G 地')return CMAP['GPIO'];}
+    else if(has(p,k))return CMAP[k];
   }
   return false;
 }
@@ -463,7 +452,7 @@ function applyHighlight(){
   });
   const parts=[];
   if(activeSpecial)parts.push('特殊引脚：'+SMAP[activeSpecial].label);
-  if(activeCats.size)parts.push('筛选：'+[...activeCats].map(k=>cOf(k).label).join(' + '));
+  if(activeCats.size)parts.push('筛选：'+[...activeCats].map(k=>CMAP[k].label).join(' + '));
   if(searchHits.size)parts.push('搜索高亮 '+searchHits.size+' 个引脚');
   document.getElementById('filterhint').textContent=parts.length?parts.join(' · '):'当前未筛选 — 特殊引脚按自定义/行业色常亮';
 }
@@ -508,7 +497,7 @@ function checkAlloc(){
 }
 function syncConfig(){renderRoutes();renderCfgPanel();applyHighlight();}
 
-/* ================= 布线 + 已配置面板（可编辑） ================= */
+/* ================= 布线 + 已配置面板 ================= */
 function renderRoutes(){
   const g=document.getElementById('routes');if(!g)return;
   let s='';
@@ -533,6 +522,7 @@ function renderCfgPanel(){
   document.getElementById('cfgsrc').innerHTML='当前方案：<b>'+(diff?'自定义方案':'推荐优质配对方案')+'</b>'+
     (diff?'<span class="tagcus">已修改 '+diff+' 项</span>':'<span class="tagrec">默认推荐 · 布线友好</span>');
   document.getElementById('cfgEdit').textContent=editMode?'完成编辑':'编辑配置';
+  const grid=document.getElementById('cfggrid');
   let h='';
   DATA.groups.forEach(gr=>{
     const items=(gr.reqs||[]).map(id=>{
@@ -542,7 +532,7 @@ function renderCfgPanel(){
         return '<div class="cfg-item editing">'
           +'<input type="text" class="ed lbl" data-rlbl="'+id+'" value="'+esc(r.label)+'">'
           +'<select class="ed sel" data-rpin="'+id+'">'+opts+'</select>'
-          +'<button class="cfg-x" data-rdel="'+id+'">删除</button></div>';
+          +'<button class="cfg-x ed-del" data-rdel="'+id+'">删除</button></div>';
       }
       if(!r.pin)return '';
       return '<div class="cfg-item"><span class="pn">Pin'+r.pin+' '+byPin[r.pin].name+'</span><span class="fn">'+esc(reqFuncLabel(r,r.pin))+'</span><span class="st">已配置</span><button class="cfg-x" data-rcancel="'+id+'">取消</button></div>';
@@ -554,7 +544,7 @@ function renderCfgPanel(){
       +(editMode?'<button class="cfg-x ed-add" data-gadd="'+gr.id+'">＋ 添加需求</button>':'')+'</div>';
   }).join('');
   if(editMode)h+='<div class="cfg-group"><button class="cfg-x ed-add" id="gAddNew" style="width:100%">＋ 添加新分组</button></div>';
-  document.getElementById('cfggrid').innerHTML=h;
+  grid.innerHTML=h;
   document.getElementById('cfgnote').textContent=editMode
     ?'编辑模式：改名称/引脚即时生效并同步到上图；可添加、删除需求或分组。完成后点“完成编辑”。'
     :'推荐方案按布线友好原则编排：同组信号相邻。点每项“取消”释放引脚；“重置为推荐方案”恢复默认；“编辑配置”可增删改需求与分组。';
@@ -574,7 +564,7 @@ function bindCfgEvents(){
     const id=x.dataset.gcolor,g=GMAP[id];g.c=x.value;const cat=DATA.cats.find(c=>c.k===id.toUpperCase());if(cat)cat.c=x.value;saveLocal();renderAll();
   }));
   document.querySelectorAll('[data-gdel]').forEach(b=>b.addEventListener('click',()=>{
-    const id=b.dataset.gdel,g=GMAP[id];(g.reqs||[]).forEach(rid=>DATA.reqs=DATA.reqs.filter(r=>r.id!==rid));DATA.groups=DATA.groups.filter(x=>x.id!==id);saveLocal();renderAll();
+    const id=b.dataset.gdel;const g=GMAP[id];(g.reqs||[]).forEach(rid=>DATA.reqs=DATA.reqs.filter(r=>r.id!==rid));DATA.groups=DATA.groups.filter(x=>x.id!==id);saveLocal();renderAll();
   }));
   document.querySelectorAll('[data-gadd]').forEach(b=>b.addEventListener('click',()=>{
     const id='r'+Date.now().toString(36);DATA.reqs.push({id,label:'新需求',req:'',fn:'',gpio:true,def:null,pin:null,g:b.dataset.gadd});
@@ -614,7 +604,7 @@ function renderTable(){
     return (va>vb?1:va<vb?-1:0)*(sortAsc?1:-1);
   });
   document.querySelector('#tbl tbody').innerHTML=rows.map(p=>'<tr><td class="pin">'+p.pin+'</td><td class="nm">'+esc(p.name)+'</td><td class="pt">'+esc(p.port)+'</td><td>'+
-    p.funcs.map(f=>{const c=cOf(f.k);return '<span class="mini" style="background:'+c.c+'1c;color:'+c.c+'">'+esc(f.n)+'</span>';}).join('')+'</td></tr>').join('');
+    p.funcs.map(f=>{const c=CMAP[f.k]||{label:f.k,c:'#8b949e'};return '<span class="mini" style="background:'+c.c+'1c;color:'+c.c+'">'+esc(f.n)+'</span>';}).join('')+'</td></tr>').join('');
   document.querySelectorAll('#tbl th').forEach(th=>th.addEventListener('click',()=>{
     const k=th.dataset.k;if(sortK===k)sortAsc=!sortAsc;else{sortK=k;sortAsc=true;}renderTable();
   }));
@@ -624,117 +614,104 @@ function download(name,text,type){
   const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);
 }
 
-/* ================= 导入解析（PDF/JSON/CSV/TXT/链接） ================= */
-function setStatus(msg,ok){const el=document.getElementById('impStatus');el.textContent=msg;el.className='imp-status '+(ok===true?'ok':(ok===false?'err':''));}
+/* ================= 导入解析 ================= */
+function setStatus(msg,ok){const el=document.getElementById('impStatus');el.textContent=msg;el.className='imp-status '+(ok?'ok':(ok===false?'err':''));}
 function normalize(d){
   const o=clone(DEFAULT_DATA);
   o.chip=Object.assign({},o.chip,d.chip||{});
   if(Array.isArray(d.cats)&&d.cats.length)o.cats=d.cats;
-  if(Array.isArray(d.special)&&d.special.length)o.special=d.special.map(s=>Object.assign({k:'',label:'',c:'#8b949e',note:'',pins:[]},s));
+  if(Array.isArray(d.special)&&d.special.length)o.special=d.special;
   if(Array.isArray(d.pins)&&d.pins.length)o.pins=d.pins.map(p=>({pin:+p.pin,name:String(p.name||('P'+p.pin)),port:String(p.port||'COM'),funcs:(p.funcs||[]).map(f=>({k:String(f.k||'GPIO'),n:String(f.n||'')}))}));
   if(Array.isArray(d.groups)&&d.groups.length)o.groups=d.groups.map(g=>({id:String(g.id),label:String(g.label||g.id),c:String(g.c||'#8b949e'),reqs:(g.reqs||[]).map(String)}));
   if(Array.isArray(d.reqs))o.reqs=d.reqs.map(r=>({id:String(r.id),label:String(r.label||r.id),req:String(r.req||''),fn:String(r.fn||''),gpio:!!r.gpio,def:r.def?+r.def:null,pin:r.pin?+r.pin:null,g:String(r.g||(o.groups[0]&&o.groups[0].id)||'gpio')}));
   return o;
 }
-function guessCat(s){
-  if(/VCC|VDD|VSS|GND|电源|地/i.test(s))return'PWR';
-  if(/UART|USART|\bTX\b|\bRX\b|TXD|RXD/i.test(s))return'UART';
-  if(/I2C|IIC|SCL|SDA/i.test(s))return'I2C';
-  if(/SPI/i.test(s))return'SPI';
-  if(/TIM|PWM|CH\d/i.test(s))return'PWM';
-  if(/ADC/i.test(s))return'ADC';
-  if(/CMP/i.test(s))return'CMP';
-  if(/TK_|TOUCH|触摸|CAP_SENSE/i.test(s))return'TOUCH';
-  if(/SWD|SWCLK|SWDIO|JTAG/i.test(s))return'SWD';
-  if(/NRST|RESET|RST/i.test(s))return'NRST';
-  if(/OSC|MCO|RTC|CLK|EVENTOUT|HSE|LSE|HSI|LSI/i.test(s))return'CLK';
-  return'GPIO';
-}
-function buildReqFromPins(pins){
-  const pick=(re,skip=[])=>{const p=pins.find(p=>!skip.includes(p.pin)&&p.funcs.some(f=>re.test(f.n)));return p?p.pin:null;};
-  const tx=pick(/UART.*TX|USART.*TX|TXD/i),rx=pick(/UART.*RX|USART.*RX|RXD/i);
-  const tks=pins.filter(p=>p.funcs.some(f=>/TK_IN\d|TOUCH_IN\d|TSC/i.test(f.n))).slice(0,3).map(p=>p.pin);
-  const scl=pick(/I2C.*SCL|SCL/i),sda=pick(/I2C.*SDA|SDA/i);
-  const pwms=pins.filter(p=>p.funcs.some(f=>/TIM\d+_CH\d|PWM\d?/i.test(f.n))).slice(0,2).map(p=>p.pin);
-  const gpio=pick(/GPIO|EXTI/i)||pins.find(p=>p.port!=='S 电源'&&p.port!=='G 地');
-  const gp= gpio&&gpio.pin ? gpio.pin : null;
-  const mk=(id,label,req,fn,g,pin,gpioF)=>({id,label,req,fn,gpio:!!gpioF,def:pin||null,pin:pin||null,g});
-  return [
-    mk('uarttx','串口 TX','UART ×1','UART.*TX|TXD','uart',tx),
-    mk('uartrx','串口 RX','','UART.*RX|RXD','uart',rx),
-    mk('t1','触摸 1','Touch ×3','TK_IN|TOUCH','touch',tks[0]),
-    mk('t2','触摸 2','','TK_IN|TOUCH','touch',tks[1]),
-    mk('t3','触摸 3','','TK_IN|TOUCH','touch',tks[2]),
-    mk('scl','I²C SCL','I²C ×1','I2C.*SCL|SCL','i2c',scl),
-    mk('sda','I²C SDA','','I2C.*SDA|SDA','i2c',sda),
-    mk('pwm1','PWM 1','PWM ×2','TIM\\d+_CH\\d|PWM','pwm',pwms[0]),
-    mk('pwm2','PWM 2','','TIM\\d+_CH\\d|PWM','pwm',pwms[1]),
-    mk('gpio','GPIO','GPIO ×1','','gpio',gp,true)
-  ];
-}
-function parseCSVText(t,srcName){
+function parseCSVText(t){
   const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.trim());
   if(!lines.length)throw new Error('空文件');
   const sep=lines[0].includes('\t')?'\t':',';
   const head=lines[0].split(sep).map(x=>x.replace(/^"|"$/g,'').trim().toLowerCase());
-  const idx=names=>head.findIndex(h=>names.some(n=>h.includes(n)));
-  const iPin=idx(['脚号','脚#','pin','number','no']),iName=idx(['引脚','name','pad']),iPort=idx(['端口','port','type']),iFunc=idx(['功能','func','复用','alternate']);
+  const idx=(names)=>head.findIndex(h=>names.some(n=>h.includes(n)));
+  const iPin=idx(['脚号','脚#','pin','number']),iName=idx(['引脚','name','pin name']),iPort=idx(['端口','port','type']),iFunc=idx(['功能','func','复用','alternate']);
   if(iPin<0||iName<0)throw new Error('CSV 需包含“脚号”和“引脚”列');
   const labelToK={};DATA.cats.forEach(c=>labelToK[c.label]=c.k);
   const pins=lines.slice(1).map(l=>{
     const c=l.split(sep).map(x=>x.replace(/^"|"$/g,'').trim());
     const funcs=String(c[iFunc]||'').split(/\s*\/\s*|\s*、\s*/).filter(Boolean).map(seg=>{
       const m=seg.match(/^\[([^\]]+)\]\s*(.*)$/);
-      if(m)return{k:labelToK[m[1]]||guessCat(m[2]),n:m[2]};
-      return{k:guessCat(seg),n:seg};
+      if(m)return{k:labelToK[m[1]]||guessCat(m[2])||'GPIO',n:m[2]};
+      return{k:guessCat(seg)||'GPIO',n:seg};
     });
     return{pin:+c[iPin],name:c[iName],port:c[iPort]||'COM',funcs};
   }).filter(p=>p.pin>0);
   if(!pins.length)throw new Error('未解析到引脚行');
-  const o=clone(DEFAULT_DATA);o.pins=pins;
-  o.chip.name=(srcName||'新芯片').replace(/\.(pdf|csv|txt|md|json)$/i,'').match(/[A-Za-z][A-Za-z0-9]{3,}/)?.[0]||'新芯片';
-  o.chip.src='由引脚 CSV「'+(srcName||'')+'」导入';o.chip.note='请核对封装物理位置与手册图。';o.chip.notes=['本内容由 CSV 导入，要点请按新数据手册核对补充。'];o.chip.pairing='推荐配对以同组相邻为原则，按下方配置显示。';
+  const o=clone(DEFAULT_DATA);o.pins=pins;o.chip.name=(document.getElementById('impUrl').value.split('/').pop().match(/[A-Za-z0-9]+/)||['新芯片'])[0];o.chip.src='由引脚 CSV 导入生成';o.chip.note='';
   o.reqs=buildReqFromPins(pins);return normalize(o);
 }
-function parseDatasheetText(t,srcName){
+function guessCat(s){
+  if(/VCC|VDD|VSS|GND|电源|地/i.test(s))return'PWR';
+  if(/UART|USART|TX|RX/i.test(s))return'UART';
+  if(/I2C|IIC|SCL|SDA/i.test(s))return'I2C';
+  if(/SPI/i.test(s))return'SPI';
+  if(/TIM|PWM|CH\d/i.test(s))return'PWM';
+  if(/ADC/i.test(s))return'ADC';
+  if(/CMP/i.test(s))return'CMP';
+  if(/TK_|TOUCH|触摸/i.test(s))return'TOUCH';
+  if(/SWD|SWCLK/i.test(s))return'SWD';
+  if(/NRST|RESET/i.test(s))return'NRST';
+  if(/OSC|MCO|RTC|CLK|EVENTOUT/i.test(s))return'CLK';
+  return'GPIO';
+}
+function buildReqFromPins(pins){
+  const pick=(re,skip=[])=>{const p=pins.find(p=>!skip.includes(p.pin)&&p.funcs.some(f=>re.test(f.n)));return p?p.pin:null;};
+  const firstGpio=pick(/./,[]);
+  const tx=pick(/UART\d?_?TX|UART.*TX/i),rx=pick(/UART\d?_?RX|UART.*RX/i);
+  const tks=pins.filter(p=>p.funcs.some(f=>/TK_IN\d/i.test(f.n))).slice(0,3).map(p=>p.pin);
+  const scl=pick(/I2C.*SCL/i),sda=pick(/I2C.*SDA/i);
+  const pwms=pins.filter(p=>p.funcs.some(f=>/TIM\d+_CH\d/i.test(f.n))).slice(0,2).map(p=>p.pin);
+  const mk=(id,label,req,fn,gpio,pin)=>({id,label,req,fn,gpio,def:pin,pin,g});
+  const gFor=x=>({uart:'uart',touch:'touch',i2c:'i2c',pwm:'pwm',gpio:'gpio'}[x]||'gpio');
+  const out=[];
+  out.push(Object.assign(mk('uarttx','串口 TX','UART ×1','.*TX',false,tx),{g:gFor('uart')}));
+  out.push(Object.assign(mk('uartrx','串口 RX','','.*RX',false,rx),{g:gFor('uart')}));
+  [0,1,2].forEach(i=>out.push(Object.assign(mk('t'+(i+1),'触摸 '+(i+1),i===0?'Touch ×3':'','TK_IN',false,tks[i]||null),{g:gFor('touch')})));
+  out.push(Object.assign(mk('scl','I²C SCL','I²C ×1','I2C.*SCL',false,scl),{g:gFor('i2c')}));
+  out.push(Object.assign(mk('sda','I²C SDA','','I2C.*SDA',false,sda),{g:gFor('i2c')}));
+  [0,1].forEach(i=>out.push(Object.assign(mk('pwm'+(i+1),'PWM '+(i+1),i===0?'PWM ×2':'','TIM\\d+_CH\\d',false,pwms[i]||null),{g:gFor('pwm')})));
+  out.push(Object.assign(mk('gpio','GPIO','GPIO ×1','',true,firstGpio),{g:gFor('gpio')}));
+  return out.map(r=>{if(!r.pin)r.pin=null;return r;});
+}
+function parseDatasheetText(t,name){
   const lines=t.replace(/\r/g,'').split('\n');
-  const pinRe=/^\s*(?:Pin\s*)?(?:No\.?\s*)?(\d{1,3})\s*[|｜\t,，、:：\s]\s*([A-Za-z][A-Za-z0-9_\/-]{0,18})/;
+  const pinRe=/^\s*(?:Pin\s*)?(\d{1,3})\s*[|｜\t,，、:：\s]\s*([A-Za-z][A-Za-z0-9_\/-]{0,18})/;
   const pins=[];let cur=null;
   lines.forEach(line=>{
     const m=pinRe.exec(line);
-    if(m&&+m[1]>=1&&+m[1]<=120&&!/^(pin|no|name|type|脚号|引脚|description|function)$/i.test(m[2])){
+    if(m&&+m[1]>=1&&+m[1]<=100&&!/^(pin|no|name|type|脚号|引脚)$/i.test(m[2])){
       cur={pin:+m[1],name:m[2],port:'COM',funcs:[]};pins.push(cur);
     }
     if(cur){
       const toks=line.match(/[A-Za-z][A-Za-z0-9_]{2,}/g)||[];
       toks.forEach(tok=>{
+        const U=tok.toUpperCase();
         if(/^(PIN|TYPE|NAME|DESCRIPTION|ALTERNATE|FUNCTION|NUMBER|脚号|引脚)$/i.test(tok))return;
-        const k=guessCat(tok),U=tok.toUpperCase();
-        if(k!=='GPIO'||/GPIO|EXTI|IO/.test(U)){if(!cur.funcs.some(f=>f.n===U))cur.funcs.push({k,n:U});}
+        const k=guessCat(U);
+        if(k!=='GPIO'||/GPIO|EXTI/.test(U)){
+          if(!cur.funcs.some(f=>f.n===U))cur.funcs.push({k,n:U});
+        }
       });
     }
   });
   const uniq={};pins.forEach(p=>{if(!uniq[p.pin])uniq[p.pin]=p;});
   const arr=Object.keys(uniq).map(Number).sort((a,b)=>a-b).map(n=>uniq[n]);
-  if(arr.length<4)throw new Error('未能从文件识别出引脚表，请改用工程 JSON 或引脚 CSV');
-  const base=(srcName||'datasheet').replace(/\.(pdf|txt|md)$/i,'');
-  const o=clone(DEFAULT_DATA);o.pins=arr;
-  o.chip.name=base.match(/[A-Za-z][A-Za-z0-9]{4,}/)?.[0]||'新芯片';
-  o.chip.pkg=(t.match(/QFN\s?\d+|SOP\s?\d+|LQFP\s?\d+|TSSOP\s?\d+|SSOP\s?\d+/i)||['自定义封装'])[0].replace(/\s/g,'');
-  o.chip.part='导入';o.chip.core='数据手册导入生成';
-  o.chip.src='由 PDF/文本「'+(srcName||'')+'」自动抽取（引脚表与复用功能）';
-  o.chip.note='请人工核对引脚表与手册一致性。';
-  const vol=(t.match(/(\d+\.\d+\s*[~～-]\s*\d+\.\d+\s*V)/i)||[])[0];
-  o.chip.notes=[
-    '本页引脚与功能由数据手册文件自动抽取，请与手册原表逐项核对。',
-    vol?('手册标注工作电压 '+vol+'，供电按此范围设计。'):'工作电压请在手册“电气特性”章节核对。',
-    '调试/复位脚占用会失去下载调试/复位功能；触摸脚与数字功能不可同时开启。'
-  ];
-  o.chip.pairing='推荐配对以同组相邻为原则，按下方配置显示。';
+  if(arr.length<4)throw new Error('未能从文本中识别出引脚表，请改用 CSV / 工程 JSON');
+  const cn=(name.match(/[A-Za-z][A-Za-z0-9]{4,}/)||[])[0]||'新芯片';
+  const o=clone(DEFAULT_DATA);
+  o.pins=arr;o.chip.name=cn;o.chip.pkg=(name.match(/QFN\d+|SOP\d+|LQFP\d+|TSSOP\d+/i)||['自定义封装'])[0];o.chip.part='导入';o.chip.core='数据手册导入生成';o.chip.src='由 '+(name||'文本')+' 自动抽取';o.chip.note='请人工核对引脚表与复用功能。';
   const sp=clone(DEFAULT_DATA.special);
   sp.forEach(s=>{
     const re={VCC:/^VCC|^VDD/i,GND:/^VSS|^GND/i,RESET:/NRST|RESET/i,SWCLK:/SWCLK/i,SWD:/SWDIO/i}[s.k];
-    if(re){const ps=arr.filter(p=>(p.name&&re.test(p.name))||p.funcs.some(f=>re.test(f.n))).map(p=>p.pin);if(ps.length)s.pins=ps;}
+    if(re){const ps=arr.filter(p=>p.name&&re.test(p.name)||p.funcs.some(f=>re.test(f.n))).map(p=>p.pin);if(ps.length)s.pins=ps;}
   });
   o.special=sp;o.reqs=buildReqFromPins(arr);return normalize(o);
 }
@@ -758,20 +735,20 @@ async function pdfToText(buf){
 function applyImport(text,name,kind){
   try{
     let nd;
-    if(kind==='json'||/^\s*[\[{]/.test(text)){nd=normalize(JSON.parse(text));if(!nd.chip.src||/由/.test(nd.chip.src)===false)nd.chip.src=nd.chip.src||'工程 JSON 导入';}
-    else if(kind==='csv'||/脚号|\bpin\b/i.test((text.split('\n')[0]||'')))nd=parseCSVText(text,name);
-    else nd=parseDatasheetText(text,name);
+    if(kind==='json'||/^\s*[\[{]/.test(text))nd=normalize(JSON.parse(text));
+    else if(kind==='csv'||/^[^,]*脚号|^[^,]*pin/i.test(text.split('\n')[0]||''))nd=parseCSVText(text);
+    else nd=parseDatasheetText(text,name||'datasheet');
     DATA=nd;editMode=false;selected=null;activeCats=new Set();activeSpecial=null;searchHits=new Set();
-    document.getElementById('search').value='';saveLocal();renderAll();
-    setStatus('已生成新内容：'+(DATA.chip.name||'')+' '+(DATA.chip.pkg||'')+' · '+DATA.pins.length+' 脚 · '+DATA.reqs.length+' 项配置 · 要点 '+((DATA.chip.notes||[]).length)+' 条（标题/来源/要点/色标均已同步）。',true);
-  }catch(e){setStatus('导入失败：'+((e&&e.message)||e)+'。可改用工程 JSON 或引脚 CSV。',false);}
+    saveLocal();renderAll();
+    setStatus('已生成新内容：'+DATA.chip.name+' '+DATA.chip.pkg+' · '+DATA.pins.length+' 脚 · '+DATA.reqs.length+' 项配置',true);
+  }catch(e){setStatus('导入失败：'+(e&&e.message||e)+'。可改用工程 JSON 或引脚 CSV。',false);}
 }
 async function handleFile(f){
   const name=f.name||'';
   try{
-    if(/\.pdf$/i.test(name)){setStatus('正在解析 PDF：'+name+' …',true);applyImport(await pdfToText(await f.arrayBuffer()),name,'text');}
+    if(/\.pdf$/i.test(name)){const buf=await f.arrayBuffer();applyImport(await pdfToText(buf),name,'text');}
     else{applyImport(await f.text(),name,'auto');}
-  }catch(e){setStatus('文件处理失败：'+((e&&e.message)||e),false);}
+  }catch(e){setStatus('文件处理失败：'+(e&&e.message||e),false);}
 }
 
 /* ================= 总渲染 / 事件 ================= */
@@ -787,16 +764,16 @@ function bindGlobal(){
   document.getElementById('colorDefault').addEventListener('click',()=>{DATA.special=clone(DEFAULT_DATA.special);saveLocal();renderAll();});
   document.getElementById('csv').addEventListener('click',()=>{
     let out='脚号,引脚,端口结构,全部可选功能\n';
-    DATA.pins.forEach(p=>out+=[p.pin,p.name,p.port,p.funcs.map(f=>'['+cOf(f.k).label+']'+f.n).join(' / ')].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')+'\n');
-    download((DATA.chip.name||'chip')+'_引脚表.csv',out);
+    DATA.pins.forEach(p=>out+=[p.pin,p.name,p.port,p.funcs.map(f=>'['+(CMAP[f.k]?CMAP[f.k].label:f.k)+']'+f.n).join(' / ')].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')+'\n');
+    download(DATA.chip.name+'_引脚表.csv',out);
   });
   document.getElementById('csvalloc').addEventListener('click',()=>{
     let out='需求,分配引脚,端口名\n';
     DATA.reqs.forEach(r=>{if(!r.pin)return;out+='"'+r.label+'","Pin'+r.pin+'","'+byPin[r.pin].name+'"\n';});
-    download((DATA.chip.name||'chip')+'_分配方案.csv',out);
+    download(DATA.chip.name+'_分配方案.csv',out);
   });
   document.getElementById('impExport').addEventListener('click',()=>{
-    download((DATA.chip.name||'chip')+'_工程.json',JSON.stringify(DATA,null,2),'application/json');setStatus('已导出当前工程 JSON（含要点与规格书说明，可随时再导入还原）。',true);
+    download(DATA.chip.name+'_工程.json',JSON.stringify(DATA,null,2),'application/json');setStatus('已导出当前工程 JSON（可随时再导入还原）。',true);
   });
   document.getElementById('impDefault').addEventListener('click',()=>{
     DATA=clone(DEFAULT_DATA);saveLocal();editMode=false;renderAll();setStatus('已恢复内置 PY32T020 工程。',true);
@@ -809,9 +786,11 @@ function bindGlobal(){
       const res=await fetch(url,{mode:'cors'});
       if(!res.ok)throw new Error('HTTP '+res.status);
       const ct=res.headers.get('content-type')||'';
-      const text=(/pdf/.test(ct)||/\.pdf($|\?)/i.test(url))?await pdfToText(await res.arrayBuffer()):await res.text();
+      let text;
+      if(/pdf/.test(ct)||/\.pdf($|\?)/i.test(url))text=await pdfToText(await res.arrayBuffer());
+      else text=await res.text();
       applyImport(text,url.split('/').pop().split('?')[0]||'datasheet','auto');
-    }catch(e){setStatus('链接读取失败（可能受跨域限制）：'+((e&&e.message)||e)+'。请下载文件后拖拽。',false);}
+    }catch(e){setStatus('链接读取失败（可能受跨域限制）：'+(e&&e.message||e)+'。请下载文件后拖拽。',false);}
   });
   const dz=document.getElementById('dropzone'),fi=document.getElementById('impFile');
   dz.addEventListener('click',()=>fi.click());
