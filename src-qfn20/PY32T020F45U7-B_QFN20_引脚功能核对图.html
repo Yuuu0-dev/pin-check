@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PY32T020F45U7-B QFN20 引脚功能核对图</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --panel3:#222b3a;
+  --border:#30363d; --border2:#3d4654; --text:#e6edf3; --muted:#8b949e;
+  --accent:#58a6ff; --warn:#f0883e; --danger:#f85149; --ok:#3fb950;
+  --font: "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6}
+.wrap{max-width:1500px;margin:0 auto;padding:24px 28px 60px}
+header h1{font-size:22px;font-weight:600;margin:0 0 6px}
+header .sub{color:var(--muted);font-size:13px;margin-bottom:4px}
+header .src{color:var(--muted);font-size:12px}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;background:#1f6feb22;color:var(--accent);border:1px solid #1f6feb55;font-size:12px;margin-left:8px}
+.grid{display:grid;grid-template-columns:minmax(520px,1.05fr) minmax(420px,1fr);gap:20px;margin-top:22px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.card h2 .n{color:var(--muted);font-weight:400;font-size:12px}
+.sec{margin-top:20px}
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:18px;border:1px solid var(--border2);background:var(--panel2);color:var(--muted);font-size:12px;cursor:pointer;user-select:none;transition:.15s}
+.chip:hover{border-color:var(--muted)}
+.chip.on{color:var(--text);border-color:var(--accent);background:#1f6feb1c}
+.dot{width:9px;height:9px;border-radius:3px;flex:none}
+/* package */
+.pkgbox{display:flex;justify-content:center;margin-top:6px}
+svg{width:100%;max-width:520px;height:auto}
+.pad{cursor:pointer}
+.pad rect{fill:var(--panel2);stroke:var(--border2);stroke-width:1;transition:.12s}
+.pad text{fill:var(--muted);font-size:11px;font-family:var(--font);font-weight:500;pointer-events:none}
+.pad:hover rect{stroke:var(--accent);fill:var(--panel3)}
+.pad.sel rect{stroke:var(--accent);stroke-width:2.5;fill:#1f6feb2e}
+.pad.sel text{fill:var(--text)}
+.chipbody{fill:var(--panel2);stroke:var(--border2);stroke-width:1.2}
+.chiptxt{fill:var(--text);font-size:17px;font-weight:600;text-anchor:middle;font-family:var(--font)}
+.chiptxt2{fill:var(--muted);font-size:12px;text-anchor:middle;font-family:var(--font)}
+.pin1dot{fill:var(--accent)}
+.hint{color:var(--muted);font-size:12px;text-align:center;margin-top:2px}
+/* detail */
+.detail-empty{color:var(--muted);text-align:center;padding:50px 10px;border:1px dashed var(--border2);border-radius:10px}
+.d-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.d-pin{font-size:13px;color:var(--accent);font-weight:600}
+.d-name{font-size:24px;font-weight:600}
+.d-port{font-size:12px;color:var(--muted);background:var(--panel2);border:1px solid var(--border2);border-radius:6px;padding:2px 8px}
+.d-note{font-size:12px;color:var(--warn);margin:8px 0 14px}
+.flist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.frow{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--panel2);border:1px solid var(--border);border-radius:8px}
+.tag{font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;flex:none;min-width:74px;text-align:center}
+.fname{font-size:13px}
+/* search */
+.searchrow{display:flex;gap:8px;align-items:center;margin-top:12px}
+input[type=text],select{background:var(--panel2);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;font-family:var(--font);font-size:13px;outline:none}
+input[type=text]:focus,select:focus{border-color:var(--accent)}
+input[type=text]{flex:1}
+.matchbox{margin-top:10px;font-size:12px;color:var(--muted);max-height:96px;overflow:auto}
+.matchbox b{color:var(--accent);font-weight:600}
+/* allocator */
+.alloc-row{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.alloc-row label{font-size:13px}
+.alloc-row select{width:100%}
+.alloc-row .req{color:var(--muted);font-size:11px;display:block}
+.alloc-msg{margin-top:14px;border-radius:8px;padding:10px 12px;font-size:13px}
+.msg-ok{background:#3fb95018;border:1px solid #3fb95066;color:#7ee292}
+.msg-warn{background:#f0883e18;border:1px solid #f0883e66;color:#ffc08a}
+.msg-bad{background:#f8514918;border:1px solid #f8514966;color:#ff9b95}
+.msg-line{margin:2px 0}
+/* table */
+.tablewrap{max-height:560px;overflow:auto;border:1px solid var(--border);border-radius:10px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{position:sticky;top:0;background:var(--panel2);color:var(--muted);font-weight:600;z-index:1;cursor:pointer;user-select:none}
+tr:hover td{background:#ffffff06}
+td.pin{color:var(--accent);font-weight:600;width:34px}
+td.nm{font-weight:600;white-space:nowrap}
+td.pt{color:var(--muted);white-space:nowrap}
+.mini{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;margin:1px 3px 1px 0;white-space:nowrap}
+/* buttons */
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:var(--font)}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:#1f6feb;color:#fff;border-color:#1f6feb}
+button.primary:hover{background:#388bfd;color:#fff}
+footer{margin-top:26px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:14px}
+footer p{margin:4px 0}
+.full{grid-column:1/-1}
+/* 推荐配对布线 + 已配置动效 */
+.route{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:8 6;opacity:.95;animation:routeflow 1s linear infinite}
+@keyframes routeflow{to{stroke-dashoffset:-28}}
+.rnode{opacity:.95}
+.pad.cfg rect{animation:cfgpulse 1.8s ease-in-out infinite}
+.pad.cfg text{fill:var(--text);font-weight:600}
+@keyframes cfgpulse{0%,100%{stroke-width:2.5}50%{stroke-width:4.5}}
+.routehint{color:var(--muted);font-size:12px;text-align:center;margin-top:8px;line-height:1.5}
+.routehint b{color:var(--text);font-weight:600}
+.cfgcard{display:flex;flex-direction:column;gap:12px}
+.cfg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cfg-src{font-size:13px;color:var(--muted)}
+.cfg-src b{color:var(--text)}
+.cfg-src .tagrec{display:inline-block;margin-left:8px;font-size:11px;padding:2px 8px;border-radius:12px;border:1px solid #3fb95066;background:#3fb95018;color:#7ee292}
+.cfg-src .tagcus{display:inline-block;margin-left:8px;font-size:11px;padding:2px 8px;border-radius:12px;border:1px solid #f0883e66;background:#f0883e18;color:#ffc08a}
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.cfg-group{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--panel2)}
+.cfg-ghead{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:8px}
+.cfg-ghead .dot{width:10px;height:10px;border-radius:3px}
+.cfg-items{display:flex;flex-direction:column;gap:5px}
+.cfg-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.cfg-item .pn{font-weight:600;color:var(--text);min-width:104px}
+.cfg-item .fn{color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfg-item .st{font-size:10px;color:#7ee292;border:1px solid #3fb95055;border-radius:10px;padding:1px 6px;flex:none}
+.cfg-x{font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;flex:none}
+.cfg-x:hover{border-color:var(--danger);color:var(--danger)}
+.cfg-none{color:var(--muted);font-size:12px;font-style:italic}
+.cfg-note{color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:10px}
+@media(max-width:1080px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>PY32T020F45U7-B QFN20 引脚功能核对图 <span class="badge">交互式 · 做库对照</span></h1>
+  <div class="sub">点击任意引脚查看全部可选功能；按功能类别筛选高亮；下方做引脚分配并实时查冲突。</div>
+  <div class="src">数据来源：PY32T020-B 系列数据手册 V2.2 — 表 3-2 引脚定义、表 3-3~3-5 复用功能映射（QFN20 / F4xU7-B，料号 PY32T020F45U7-B）。封装物理位置以手册图 3-10（QFN20 Pinout4）为准。</div>
+</header>
+
+<div class="grid">
+  <!-- 封装 + 图例 -->
+  <div class="card">
+    <h2>封装引脚图 <span class="n">QFN20 顶视图 · 点击引脚</span></h2>
+    <div class="pkgbox"><svg id="pkg" viewBox="0 0 520 500" role="img" aria-label="PY32T020F45U7-B QFN20 引脚封装图"></svg></div>
+    <div class="hint" id="filterhint">当前未筛选 — 显示所有引脚</div>
+    <div class="legend" id="legend"></div>
+    <div class="sec" style="margin-top:14px">特殊引脚 · 行业色标 <span style="font-weight:400;color:var(--muted);font-size:12px">（点击可单独高亮，默认全部常亮）</span></div>
+    <div class="legend" id="speclegend"></div>
+    <div class="routehint"><b>彩色流动连线</b> = 推荐优质配对的布线走向 · <b>引脚呼吸高亮</b> = 已配置引脚（同组相邻，便于布线）</div>
+    <div class="searchrow">
+      <input type="text" id="search" placeholder="搜索功能，如 UART1_TX / TIM1_CH / TK_IN / I2C_SCL">
+      <button id="clearsearch">清除</button>
+    </div>
+    <div class="matchbox" id="matchbox"></div>
+  </div>
+
+  <!-- 详情 -->
+  <div class="card">
+    <h2>引脚详情 <span class="n">全部可选功能</span></h2>
+    <div id="detail"><div class="detail-empty">点击左侧封装图上的引脚<br>查看该引脚的全部复用功能与附加功能</div></div>
+  </div>
+
+  <!-- 分配核对 -->
+  <div class="card">
+    <h2>引脚分配核对 <span class="n">按需求 selecting · 实时查冲突</span></h2>
+    <div id="alloc"></div>
+    <div id="allocmsg"></div>
+  </div>
+
+  <!-- 全表 -->
+  <div class="card">
+    <h2>全引脚功能表 <span class="n">20 脚 · 点击表头排序</span></h2>
+    <div class="tablewrap"><table id="tbl">
+      <thead><tr><th data-k="pin">脚#</th><th data-k="name">引脚</th><th data-k="port">端口结构</th><th data-k="funcs">全部可选功能</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="bar">
+      <button class="primary" id="csv">导出引脚表 CSV</button>
+      <button id="csvalloc">导出分配方案 CSV</button>
+    </div>
+  </div>
+
+  <!-- 已配置引脚面板 -->
+  <div class="card full">
+    <h2>已配置引脚 <span class="n">推荐优质配对 / 自定义 · 布线走向在封装图上流动显示</span></h2>
+    <div class="cfgcard">
+      <div class="cfg-top">
+        <div class="cfg-src" id="cfgsrc"></div>
+        <div class="bar" style="margin-top:0">
+          <button class="primary" id="cfgReset">重置为推荐方案</button>
+          <button id="cfgClearAll">全部取消</button>
+        </div>
+      </div>
+      <div class="cfg-grid" id="cfggrid"></div>
+      <div class="cfg-note">推荐方案按布线友好原则编排：UART TX/RX、PWM1/2、触摸 1/2/3 各自相邻；I²C 避开出厂调试口。触摸与 PWM 相邻布线时建议包地屏蔽。点每项“取消”释放该引脚（下拉框变为“未配置”），封装图上的连线与呼吸高亮同步消失；“重置为推荐方案”恢复全部默认。</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>要点 1：TK 触摸功能与 GPIO 数字功能不能同时打开 — 做触摸的脚不要再分配 UART/PWM/I²C/GPIO。</p>
+  <p>要点 2：QFN20 未引出 PF5(TK_CMOD) 引脚，VSS 为底部裸露焊盘（EPAD，须可靠接地与散热）。触摸电容方案请以手册 V2.2 触摸章节为准。</p>
+  <p>要点 3：主调试口 PF3(Pin18)/PF4(Pin19) 出厂默认为 SWCLK/SWDIO；PA14(Pin12)/PA13(Pin14) 也可经 option 切换为 SWCLK/SWDIO；PF2(Pin17) 默认 NRST，均可经 option byte 改作 GPIO。</p>
+  <p>要点 4：I²C 为合封 EEPROM 用法时内部可配 4.7kΩ 上拉；普通外接器件需自行加上拉电阻。工作电压 1.8~5.5V，可直接 5V 供电。</p>
+  <p>行业色标：红 VCC 电源 / 绿 GND 地 / 黄 RESET 复位 / 橙 SWCLK 时钟 / 蓝 SWD 数据 — 特殊引脚在封装图上常亮，点击图例可单独聚焦。</p>
+  <p>推荐配对方案：UART Pin6/7 相邻、PWM Pin4/5 相邻、触摸 Pin1/2/3 三脚连排；I²C SCL Pin15 / SDA Pin8（避开出厂调试口 18/19）。已配置脚在图上呼吸高亮，配对脚之间以同色流动连线指示布线走向；下方清单可逐项取消、全部取消或重置为推荐方案。</p>
+</footer>
+</div>
+
+<script>
+const CATS=[
+ {k:'PWR',label:'电源/地',c:'#c9d1d9'},
+ {k:'GPIO',label:'GPIO',c:'#8b949e'},
+ {k:'UART',label:'UART 串口',c:'#58a6ff'},
+ {k:'I2C',label:'I²C',c:'#bc8cff'},
+ {k:'SPI',label:'SPI',c:'#39c5cf'},
+ {k:'PWM',label:'TIM/PWM',c:'#f0883e'},
+ {k:'ADC',label:'ADC',c:'#3fb950'},
+ {k:'CMP',label:'比较器',c:'#d29922'},
+ {k:'TOUCH',label:'Touch 触摸',c:'#f778ba'},
+ {k:'SWD',label:'SWD 调试',c:'#6cb6ff'},
+ {k:'NRST',label:'复位 NRST',c:'#ff7b72'},
+ {k:'CLK',label:'时钟/其他',c:'#9aa7b4'}
+];
+const CMAP={}; CATS.forEach(c=>CMAP[c.k]=c);
+const SPECIAL=[
+ {k:'VCC',label:'VCC 电源',c:'#f85149',note:'红色 · 电源正'},
+ {k:'GND',label:'GND 地(底部焊盘)',c:'#3fb950',note:'绿色 · 地 — QFN20 的 VSS 为底部裸露焊盘，非周边引脚'},
+ {k:'RESET',label:'RESET 复位',c:'#d29922',note:'黄色 · 复位'},
+ {k:'SWCLK',label:'SWCLK 时钟',c:'#f0883e',note:'橙色 · 时钟'},
+ {k:'SWD',label:'SWD 数据',c:'#58a6ff',note:'蓝色 · 数据'}
+];
+const SMAP={}; SPECIAL.forEach(s=>SMAP[s.k]=s);
+const PIN_SPECIAL={16:'VCC',17:'RESET',18:'SWCLK',19:'SWD',12:'SWCLK',14:'SWD'};
+const F=(k,n)=>({k,n});
+const PINS=[
+ {pin:1,name:'PA1',port:'COM_C',funcs:[F('SPI','SPI_SCK'),F('CMP','CMP1_INP'),F('ADC','ADC_IN1'),F('TOUCH','TK_IN18'),F('UART','UART2_RX'),F('PWM','TIM1_CH2N'),F('PWM','TIM1_CH4'),F('CLK','EVENTOUT'),F('CLK','MCO')]},
+ {pin:2,name:'PA2',port:'COM_P',funcs:[F('SPI','SPI_MOSI'),F('CMP','CMP2_INM'),F('ADC','ADC_IN2'),F('TOUCH','TK_IN17'),F('UART','UART3_TX'),F('PWM','TIM14_CH1')]},
+ {pin:3,name:'PA3',port:'COM',funcs:[F('SPI','SPI_MISO'),F('CMP','CMP2_INP'),F('ADC','ADC_IN3'),F('TOUCH','TK_IN16'),F('UART','UART3_RX'),F('PWM','TIM1_CH1'),F('CLK','EVENTOUT')]},
+ {pin:4,name:'PA4',port:'COM',funcs:[F('SPI','SPI_NSS'),F('CMP','CMP2_INP'),F('ADC','ADC_IN4'),F('TOUCH','TK_IN15'),F('UART','UART2_TX'),F('PWM','TIM1_CH3'),F('CLK','RTC_OUT')]},
+ {pin:5,name:'PA5',port:'COM_C',funcs:[F('SPI','SPI_SCK'),F('CMP','CMP2_INP'),F('ADC','ADC_IN5'),F('TOUCH','TK_IN14'),F('UART','UART2_RX'),F('PWM','TIM1_CH2'),F('CLK','MCO')]},
+ {pin:6,name:'PA6',port:'COM_C',funcs:[F('SPI','SPI_MISO'),F('ADC','ADC_IN6'),F('TOUCH','TK_IN13'),F('UART','UART1_TX'),F('PWM','TIM1_BKIN'),F('PWM','TIM1_CH1'),F('CMP','CMP1_OUT')]},
+ {pin:7,name:'PA7',port:'COM_C / COM_P',funcs:[F('SPI','SPI_MOSI'),F('ADC','ADC_IN7'),F('TOUCH','TK_IN12'),F('UART','UART1_RX'),F('PWM','TIM1_CH1N'),F('CLK','RTC_OUT'),F('CMP','CMP2_OUT'),F('CLK','EVENTOUT')]},
+ {pin:8,name:'PA8',port:'COM_C / COM_F',funcs:[F('SPI','SPI_MOSI'),F('TOUCH','TK_IN8'),F('UART','UART3_TX'),F('I2C','I2C_SDA'),F('PWM','TIM1_CH1'),F('CLK','MCO')]},
+ {pin:9,name:'PA9',port:'COM',funcs:[F('UART','UART2_TX'),F('TOUCH','TK_IN7'),F('PWM','TIM1_ETR'),F('PWM','TIM1_BKIN'),F('PWM','TIM14_CH1'),F('CLK','EVENTOUT')]},
+ {pin:10,name:'PA10',port:'COM',funcs:[F('UART','UART2_RX'),F('PWM','TIM1_CH3'),F('TOUCH','TK_IN6'),F('PWM','TIM14_CH1')]},
+ {pin:11,name:'PA12',port:'COM_L',funcs:[F('SPI','SPI_MOSI'),F('TOUCH','TK_IN4'),F('UART','UART1_RX'),F('PWM','TIM1_ETR'),F('PWM','TIM14_CH1'),F('CLK','EVENTOUT')]},
+ {pin:12,name:'PA14',port:'COM_L',funcs:[F('UART','UART3_TX'),F('TOUCH','TK_IN2'),F('PWM','TIM1_CH2N'),F('SWD','SWCLK (option 可改 GPIO)'),F('CLK','EVENTOUT')]},
+ {pin:13,name:'PA15',port:'COM_L',funcs:[F('SPI','SPI_NSS'),F('TOUCH','TK_IN1'),F('UART','UART3_RX'),F('PWM','TIM1_CH1N'),F('PWM','TIM1_CH4')]},
+ {pin:14,name:'PA13',port:'COM_L',funcs:[F('SWD','SWDIO (option 可改 GPIO)'),F('TOUCH','TK_IN3'),F('UART','UART2_TX'),F('PWM','TIM1_CH3N'),F('CLK','MCO')]},
+ {pin:15,name:'PA11',port:'COM_F / COM_L',funcs:[F('SPI','SPI_SCK'),F('TOUCH','TK_IN5'),F('UART','UART1_TX'),F('I2C','I2C_SCL'),F('PWM','TIM1_CH4')]},
+ {pin:16,name:'VCC',port:'S 电源',funcs:[F('PWR','VCC 电源 (1.8~5.5V)')]},
+ {pin:17,name:'PF2',port:'NRST / COM_F',funcs:[F('NRST','NRST 复位 (option 可改 GPIO)'),F('I2C','I2C_SCL'),F('PWM','TIM14_CH1'),F('CLK','MCO'),F('TOUCH','TK_IN22')]},
+ {pin:18,name:'PF3',port:'COM_F',funcs:[F('UART','UART1_TX'),F('I2C','I2C_SCL'),F('I2C','I2C_SDA'),F('PWM','TIM1_ETR'),F('PWM','TIM14_CH1'),F('TOUCH','TK_IN21'),F('SWD','SWCLK 默认 (option 可改 GPIO)')]},
+ {pin:19,name:'PF4',port:'COM_F',funcs:[F('UART','UART1_RX'),F('I2C','I2C_SCL'),F('I2C','I2C_SDA'),F('PWM','TIM1_ETR'),F('PWM','TIM14_CH1'),F('TOUCH','TK_IN20'),F('SWD','SWDIO 默认 (option 可改 GPIO)')]},
+ {pin:20,name:'PA0',port:'COM_C',funcs:[F('SPI','SPI_NSS'),F('CMP','CMP1_INM'),F('ADC','ADC_IN0'),F('TOUCH','TK_IN19'),F('UART','UART2_TX'),F('PWM','TIM1_CH1N'),F('PWM','TIM1_CH3'),F('CMP','CMP1_OUT')]}
+];
+const byPin={}; PINS.forEach(p=>byPin[p.pin]=p);
+const has=(p,k)=>p.funcs.some(f=>f.k===k);
+const hasName=(p,re)=>p.funcs.some(f=>re.test(f.n));
+/* ---------- 推荐优质配对方案（布线友好：同组相邻，避开调试口） ---------- */
+const GROUPS=[
+ {id:'uart', label:'UART 串口', c:'#58a6ff', reqs:['uarttx','uartrx']},
+ {id:'touch',label:'Touch 触摸', c:'#f778ba', reqs:['t1','t2','t3']},
+ {id:'i2c',  label:'I²C',       c:'#bc8cff', reqs:['scl','sda']},
+ {id:'pwm',  label:'TIM/PWM',   c:'#f0883e', reqs:['pwm1','pwm2']},
+ {id:'gpio', label:'GPIO',      c:'#8b949e', reqs:['gpio']}
+];
+const GMAP={}; GROUPS.forEach(g=>GMAP[g.id]=g);
+const RECOMMENDED={uarttx:6,uartrx:7,t1:1,t2:2,t3:3,scl:15,sda:8,pwm1:4,pwm2:5,gpio:9};
+const FNRE={uarttx:/UART\d_TX/,uartrx:/UART\d_RX/,t1:/TK_IN/,t2:/TK_IN/,t3:/TK_IN/,scl:/I2C_SCL/,sda:/I2C_SDA/,pwm1:/TIM\d+_CH\d$/,pwm2:/TIM\d+_CH\d$/};
+let cfg={}, conflictPins=new Set();
+
+/* ---------- 封装图 ---------- */
+function padPos(pin){
+  if(pin<=5){const y=160+(pin-1)*48;return{side:'L',x:95,y:y-14,w:45,h:28,lx:88,ly:y+4,an:'end'};}
+  if(pin<=10){const x=160+(pin-6)*48;return{side:'B',x:x-14,y:380,w:28,h:45,lx:x,ly:442,an:'middle'};}
+  if(pin<=15){const y=352-(pin-11)*48;return{side:'R',x:380,y:y-14,w:45,h:28,lx:433,ly:y+4,an:'start'};}
+  const x=352-(pin-16)*48;return{side:'T',x:x-14,y:95,w:28,h:45,lx:x,ly:85,an:'middle'};
+}
+function buildPkg(){
+  const svg=document.getElementById('pkg');
+  let s='<rect class="chipbody" x="140" y="140" width="240" height="240" rx="12"/>';
+  s+='<circle class="pin1dot" cx="153" cy="153" r="5"/>';
+  s+='<text class="chiptxt" x="260" y="238">PY32T020</text>';
+  s+='<text class="chiptxt2" x="260" y="266">QFN20 · F4xU7-B</text>';
+  s+='<text class="chiptxt2" x="260" y="290">Puya Cortex-M0+</text>';
+  PINS.forEach(p=>{
+    const q=padPos(p.pin);
+    s+='<g class="pad" data-pin="'+p.pin+'">';
+    s+='<rect x="'+q.x+'" y="'+q.y+'" width="'+q.w+'" height="'+q.h+'" rx="4"/>';
+    s+='<text x="'+q.lx+'" y="'+q.ly+'" text-anchor="'+q.an+'">'+p.pin+' '+p.name+'</text>';
+    s+='</g>';
+  });
+  s+='<g id="routes" style="pointer-events:none"></g>';
+  svg.innerHTML=s;
+  svg.querySelectorAll('.pad').forEach(g=>g.addEventListener('click',()=>selectPin(+g.dataset.pin)));
+}
+let selected=null;
+function selectPin(n){
+  selected=n;
+  document.querySelectorAll('.pad').forEach(g=>g.classList.toggle('sel',+g.dataset.pin===n));
+  renderDetail(byPin[n]);
+}
+
+/* ---------- 图例筛选 ---------- */
+let activeCats=new Set();
+function buildLegend(){
+  const el=document.getElementById('legend');
+  el.innerHTML=CATS.map(c=>'<span class="chip" data-k="'+c.k+'"><span class="dot" style="background:'+c.c+'"></span>'+c.label+'</span>').join('');
+  el.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+    const k=ch.dataset.k;
+    if(activeCats.has(k))activeCats.delete(k);else activeCats.add(k);
+    ch.classList.toggle('on',activeCats.has(k));
+    applyHighlight();
+  }));
+}
+function pinMatches(p){
+  if(activeCats.size===0)return null;
+  for(const k of activeCats){
+    if(k==='GPIO'){if(p.port!=='S 电源'&&p.port!=='G 地')return CMAP['GPIO'];}
+    else if(has(p,k))return CMAP[k];
+  }
+  return false;
+}
+let activeSpecial=null;
+function buildSpecLegend(){
+  const el=document.getElementById('speclegend');
+  el.innerHTML=SPECIAL.map(s=>'<span class="chip" data-s="'+s.k+'"><span class="dot" style="background:'+s.c+'"></span>'+s.label+'</span>').join('');
+  el.querySelectorAll('.chip').forEach(ch=>ch.addEventListener('click',()=>{
+    const k=ch.dataset.s;
+    activeSpecial=(activeSpecial===k)?null:k;
+    el.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.s===activeSpecial));
+    applyHighlight();
+  }));
+}
+
+/* ---------- 搜索 ---------- */
+let searchHits=new Set();
+function doSearch(){
+  const v=document.getElementById('search').value.trim().toLowerCase();
+  searchHits=new Set();
+  if(v){PINS.forEach(p=>{if(p.funcs.some(f=>f.n.toLowerCase().includes(v))||p.name.toLowerCase().includes(v))searchHits.add(p.pin);});}
+  const box=document.getElementById('matchbox');
+  if(!v){box.innerHTML='';applyHighlight();return;}
+  const list=[...searchHits].sort((a,b)=>a-b);
+  box.innerHTML=list.length?('匹配 <b>'+list.length+'</b> 个引脚：'+list.map(n=>'Pin'+n+'('+byPin[n].name+')').join('、')):'无匹配引脚';
+  applyHighlight();
+}
+
+/* ---------- 高亮 ---------- */
+function cfgGroupOf(n){
+  const hit=REQS.find(r=>cfg[r.id]===n);
+  return hit?GMAP[hit.g]:null;
+}
+function applyHighlight(){
+  document.querySelectorAll('.pad').forEach(g=>{
+    const n=+g.dataset.pin,p=byPin[n],rect=g.querySelector('rect');
+    const m=pinMatches(p),sp=PIN_SPECIAL[n],cg=cfgGroupOf(n);
+    let fill='var(--panel2)',stroke='var(--border2)',sw=1;
+    if(m&&m!==false){fill=m.c+'33';stroke=m.c;sw=2;}
+    if(searchHits.size&&searchHits.has(n)){stroke='var(--accent)';sw=2.5;}
+    if(cg){fill=cg.c+'2e';stroke=cg.c;sw=2.5;}
+    if(sp){
+      const s=SMAP[sp];
+      if(!activeSpecial||activeSpecial===sp){fill=s.c+'33';stroke=s.c;sw=2.5;}
+      else{fill='var(--panel2)';stroke='var(--border2)';sw=1;}
+    }
+    if(conflictPins.has(n)){fill='#f8514933';stroke='var(--danger)';sw=3;}
+    if(n===selected){stroke='var(--accent)';sw=2.5;fill='#1f6feb2e';}
+    g.classList.toggle('cfg',!!cg&&!sp&&!conflictPins.has(n));
+    rect.setAttribute('fill',fill);rect.setAttribute('stroke',stroke);rect.setAttribute('stroke-width',sw);
+  });
+  const h=document.getElementById('filterhint');
+  const parts=[];
+  if(activeSpecial)parts.push('特殊引脚：'+SMAP[activeSpecial].label);
+  if(activeCats.size)parts.push('筛选：'+[...activeCats].map(k=>CMAP[k].label).join(' + '));
+  if(searchHits.size)parts.push('搜索高亮 '+searchHits.size+' 个引脚');
+  h.textContent=parts.length?parts.join(' · '):'特殊引脚按行业色常亮（红VCC/黄RESET/橙SWCLK/蓝SWD；GND 为底部焊盘）';
+}
+
+/* ---------- 详情 ---------- */
+function renderDetail(p){
+  if(!p)return;
+  let h='<div class="d-head"><span class="d-pin">Pin '+p.pin+'</span><span class="d-name">'+p.name+'</span><span class="d-port">'+p.port+'</span></div>';
+  const sp=PIN_SPECIAL[p.pin];
+  if(sp){const s=SMAP[sp];h+='<div class="frow" style="border-color:'+s.c+'"><span class="tag" style="background:'+s.c+'22;color:'+s.c+'">'+s.label+'</span><span class="fname">'+s.note+' — 行业色标引脚</span></div>';}
+  const note=p.funcs.find(f=>f.k==='TOUCH'&&f.n.includes('TK_CMOD'));
+  if(note)h+='<div class="d-note">注意：此脚为触摸电容脚 TK_CMOD，必须外接电容到地。</div>';
+  const swd=p.funcs.find(f=>f.k==='SWD'),nrst=p.funcs.find(f=>f.k==='NRST');
+  if(swd)h+='<div class="d-note">此脚出厂默认作调试口 '+swd.n.split(' ')[0]+'，可被占用为 GPIO（会失去调试功能）。</div>';
+  if(nrst)h+='<div class="d-note">此脚默认作 NRST 复位，可经 option byte 改作 GPIO。</div>';
+  h+='<div class="flist">';
+  p.funcs.forEach(f=>{const c=CMAP[f.k];h+='<div class="frow"><span class="tag" style="background:'+c.c+'22;color:'+c.c+'">'+c.label+'</span><span class="fname">'+f.n+'</span></div>';});
+  h+='</div>';
+  if(p.port!=='S 电源'&&p.port!=='G 地')h+='<div class="d-note" style="color:var(--muted)">通用：所有 IO 均可作 GPIO，且支持外部中断；TK 与 GPIO 数字功能不可同时开启。</div>';
+  document.getElementById('detail').innerHTML=h;
+}
+
+/* ---------- 分配核对 ---------- */
+const REQS=[
+ {id:'uarttx',label:'串口 TX',req:'UART ×1',test:p=>hasName(p,/UART\d_TX/),def:6,g:'uart'},
+ {id:'uartrx',label:'串口 RX',req:'',test:p=>hasName(p,/UART\d_RX/),def:7,g:'uart'},
+ {id:'t1',label:'触摸 1',req:'Touch ×3',test:p=>hasName(p,/TK_IN/),def:1,g:'touch'},
+ {id:'t2',label:'触摸 2',req:'',test:p=>hasName(p,/TK_IN/),def:2,g:'touch'},
+ {id:'t3',label:'触摸 3',req:'',test:p=>hasName(p,/TK_IN/),def:3,g:'touch'},
+ {id:'scl',label:'I²C SCL',req:'I²C ×1',test:p=>hasName(p,/I2C_SCL/),def:15,g:'i2c'},
+ {id:'sda',label:'I²C SDA',req:'',test:p=>hasName(p,/I2C_SDA/),def:8,g:'i2c'},
+ {id:'pwm1',label:'PWM 1',req:'PWM ×2',test:p=>hasName(p,/TIM\d+_CH\d$/),def:4,g:'pwm'},
+ {id:'pwm2',label:'PWM 2',req:'',test:p=>hasName(p,/TIM\d+_CH\d$/),def:5,g:'pwm'},
+ {id:'gpio',label:'GPIO',req:'GPIO ×1',test:p=>p.port!=='S 电源'&&p.port!=='G 地',def:9,g:'gpio'}
+];
+function buildAlloc(){
+  const el=document.getElementById('alloc');
+  el.innerHTML=REQS.map(r=>{
+    const opts='<option value="">— 未配置（取消）—</option>'+PINS.filter(r.test).map(p=>{
+      const w=(has(p,'SWD')?' [SWD]':'')+(has(p,'NRST')?' [NRST]':'');
+      return '<option value="'+p.pin+'"'+(p.pin===r.def?' selected':'')+'>Pin'+p.pin+' '+p.name+w+'</option>';
+    }).join('');
+    return '<div class="alloc-row"><label>'+r.label+'<span class="req">'+r.req+'</span></label><select id="sel_'+r.id+'">'+opts+'</select></div>';
+  }).join('');
+  REQS.forEach(r=>document.getElementById('sel_'+r.id).addEventListener('change',checkAlloc));
+  checkAlloc();
+}
+function readCfg(){
+  const c={};
+  REQS.forEach(r=>{const v=document.getElementById('sel_'+r.id).value;if(v)c[r.id]=+v;});
+  return c;
+}
+function checkAlloc(){
+  const chosen=REQS.map(r=>({r,pin:+document.getElementById('sel_'+r.id).value})).filter(c=>c.pin);
+  const msg=[],bad=[];
+  conflictPins=new Set();
+  const count={}; chosen.forEach(c=>count[c.pin]=(count[c.pin]||0)+1);
+  Object.keys(count).filter(n=>count[n]>1).forEach(n=>{
+    conflictPins.add(+n);
+    bad.push('Pin'+n+'('+byPin[n].name+') 被分配给 '+count[n]+' 个功能 — 引脚冲突');
+  });
+  const touchPins=chosen.filter(c=>c.r.id.startsWith('t')).map(c=>c.pin);
+  chosen.forEach(c=>{
+    if(c.r.id.startsWith('t'))return;
+    if(touchPins.includes(c.pin)){conflictPins.add(c.pin);bad.push('Pin'+c.pin+'('+byPin[c.pin].name+') 同时作触摸与数字功能 — TK 与 GPIO 数字功能不能同时打开');}
+  });
+  chosen.forEach(c=>{
+    const p=byPin[c.pin];
+    if(has(p,'SWD'))msg.push('Pin'+c.pin+' 占用了 SWD 调试口('+p.name+')，下载调试将受影响，可改 option 换到其它脚。');
+    if(has(p,'NRST'))msg.push('Pin'+c.pin+' 占用了 NRST('+p.name+')，复位功能丧失，可改 option 作 GPIO。');
+  });
+  const el=document.getElementById('allocmsg');
+  let cls='msg-ok',head='分配无冲突，共占用 '+new Set(chosen.map(c=>c.pin)).size+' 个引脚。';
+  if(!chosen.length){cls='msg-warn';head='尚未配置任何引脚 — 可在下方“重置为推荐方案”一键恢复。';}
+  else if(bad.length){cls='msg-bad';head='发现 '+bad.length+' 处冲突，请调整：';}
+  else if(msg.length){cls='msg-warn';head='无引脚冲突，但有 '+msg.length+' 条提醒：';}
+  el.innerHTML='<div class="alloc-msg '+cls+'"><div class="msg-line"><b>'+head+'</b></div>'+
+    bad.map(x=>'<div class="msg-line">· '+x+'</div>').join('')+
+    msg.map(x=>'<div class="msg-line">· '+x+'</div>').join('')+'</div>';
+  allocChosen=chosen;
+  syncConfig();
+}
+let allocChosen=[];
+
+/* ---------- 推荐配对布线 + 已配置清单 ---------- */
+function padCenter(pin){
+  if(pin<=5)return{x:117.5,y:160+(pin-1)*48};
+  if(pin<=10)return{x:160+(pin-6)*48,y:402.5};
+  if(pin<=15)return{x:402.5,y:352-(pin-11)*48};
+  return{x:352-(pin-16)*48,y:117.5};
+}
+function renderRoutes(){
+  const g=document.getElementById('routes');
+  if(!g)return;
+  const c=readCfg();
+  let s='';
+  GROUPS.forEach(gr=>{
+    const pins=gr.reqs.map(id=>c[id]).filter(Boolean);
+    for(let i=0;i<pins.length-1;i++){
+      const a=padCenter(pins[i]),b=padCenter(pins[i+1]);
+      const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=mx-260,dy=my-260,d=Math.hypot(dx,dy)||1,bulge=34+d*0.28;
+      s+='<path class="route" style="stroke:'+gr.c+'" d="M'+a.x+' '+a.y+' Q'+(mx+dx/d*bulge).toFixed(1)+' '+(my+dy/d*bulge).toFixed(1)+' '+b.x+' '+b.y+'"/>';
+    }
+    pins.forEach(pin=>{const a=padCenter(pin);s+='<circle class="rnode" style="stroke:'+gr.c+';fill:'+gr.c+'" cx="'+a.x+'" cy="'+a.y+'" r="3.5"/>';});
+  });
+  g.innerHTML=s;
+}
+function renderCfgPanel(){
+  const c=readCfg();
+  const diff=REQS.filter(r=>(c[r.id]||0)!==RECOMMENDED[r.id]).length;
+  const src=document.getElementById('cfgsrc');
+  src.innerHTML='当前方案：<b>'+(diff?'自定义方案':'推荐优质配对方案')+'</b>'+
+    (diff?'<span class="tagcus">已修改 '+diff+' 项</span>':'<span class="tagrec">默认推荐 · 布线友好</span>');
+  document.getElementById('cfggrid').innerHTML=GROUPS.map(gr=>{
+    const items=gr.reqs.map(id=>{
+      const pin=c[id];if(!pin)return '';
+      const p=byPin[pin];
+      const re=FNRE[id];
+      const fn=re?(p.funcs.find(f=>re.test(f.n))||{}).n||'GPIO':'GPIO';
+      return '<div class="cfg-item"><span class="pn">Pin'+pin+' '+p.name+'</span><span class="fn">'+fn+'</span><span class="st">已配置</span><button class="cfg-x" data-id="'+id+'">取消</button></div>';
+    }).join('');
+    return '<div class="cfg-group"><div class="cfg-ghead"><span class="dot" style="background:'+gr.c+'"></span>'+gr.label+'</div><div class="cfg-items">'+(items||'<span class="cfg-none">未配置</span>')+'</div></div>';
+  }).join('');
+  document.querySelectorAll('.cfg-x').forEach(b=>b.addEventListener('click',()=>{
+    document.getElementById('sel_'+b.dataset.id).value='';checkAlloc();
+  }));
+}
+function syncConfig(){cfg=readCfg();renderRoutes();renderCfgPanel();applyHighlight();}
+
+/* ---------- 表格 ---------- */
+let sortK='pin',sortAsc=true;
+function renderTable(){
+  const tb=document.querySelector('#tbl tbody');
+  const rows=[...PINS].sort((a,b)=>{
+    let va=sortK==='funcs'?a.funcs.map(f=>f.n).join(','):a[sortK];
+    let vb=sortK==='funcs'?b.funcs.map(f=>f.n).join(','):b[sortK];
+    if(sortK==='pin'){va=a.pin;vb=b.pin;}
+    return (va>vb?1:va<vb?-1:0)*(sortAsc?1:-1);
+  });
+  tb.innerHTML=rows.map(p=>'<tr><td class="pin">'+p.pin+'</td><td class="nm">'+p.name+'</td><td class="pt">'+p.port+'</td><td>'+
+    p.funcs.map(f=>{const c=CMAP[f.k];return '<span class="mini" style="background:'+c.c+'1c;color:'+c.c+'">'+f.n+'</span>';}).join('')+'</td></tr>').join('');
+  document.querySelectorAll('#tbl th').forEach(th=>th.addEventListener('click',()=>{
+    const k=th.dataset.k;if(sortK===k)sortAsc=!sortAsc;else{sortK=k;sortAsc=true;}renderTable();
+  }));
+}
+
+/* ---------- 导出 ---------- */
+function download(name,text){
+  const b=new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'});
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);
+}
+document.getElementById('csv').addEventListener('click',()=>{
+  let out='脚号,引脚,端口结构,全部可选功能\n';
+  PINS.forEach(p=>out+=[p.pin,p.name,p.port,p.funcs.map(f=>'['+CMAP[f.k].label+']'+f.n).join(' / ')].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')+'\n');
+  download('PY32T020F45U7-B_QFN20_引脚功能表.csv',out);
+});
+document.getElementById('csvalloc').addEventListener('click',()=>{
+  let out='需求,分配引脚,端口名\n';
+  REQS.forEach(r=>{const pin=+document.getElementById('sel_'+r.id).value;out+='"'+r.label+'","Pin'+pin+'","'+byPin[pin].name+'"\n';});
+  download('PY32T020F45U7-B_分配方案.csv',out);
+});
+
+/* ---------- init ---------- */
+buildPkg();buildLegend();buildSpecLegend();buildAlloc();renderTable();syncConfig();
+document.getElementById('cfgReset').addEventListener('click',()=>{
+  REQS.forEach(r=>{document.getElementById('sel_'+r.id).value=RECOMMENDED[r.id];});checkAlloc();
+});
+document.getElementById('cfgClearAll').addEventListener('click',()=>{
+  REQS.forEach(r=>{document.getElementById('sel_'+r.id).value='';});checkAlloc();
+});
+document.getElementById('search').addEventListener('input',doSearch);
+document.getElementById('clearsearch').addEventListener('click',()=>{document.getElementById('search').value='';doSearch();});
+</script>
+</body>
+</html>

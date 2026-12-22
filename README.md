@@ -4,7 +4,16 @@
 
 > **当前在线版 = v1.2「交互式 · 做库对照」版**（用户 2026-12-17 最终确认）。下方"核心能力"中标注 **[v2.x]** 的导入/编辑/自定义色标能力属于历史版本，当前在线版不含；全部 5 个版本保留在 `versions/`。完整交接见 [HANDOFF.md](HANDOFF.md)。
 
-在线演示：https://py32t020-pin-check.app.workbuddy.host/?sharecode=MSZQWUHKDH
+在线演示（QFN28）：https://py32t020-pin-check.app.workbuddy.host/?sharecode=MSZQWUHKDH
+
+## 两个芯片的核对图
+
+| 芯片 | 封装 | 在线链接 | 源码 | 交接文档 |
+|---|---|---|---|---|
+| PY32T020 (G1xU7) | QFN28 | https://py32t020-pin-check.app.workbuddy.host/?sharecode=MSZQWUHKDH | `src/` | [HANDOFF.md](HANDOFF.md) |
+| **PY32T020F45U7-B (F4xU7-B)** | **QFN20** | https://py32t020f45u7-qfn20-check.app.workbuddy.host/?sharecode=VFDTG4BKAB | `src-qfn20/` | [QFN20 HANDOFF](docs-qfn20/PY32T020F45U7-B_QFN20_HANDOFF.md) |
+
+> QFN20 版基于 **PY32T020-B 系列数据手册 V2.2**（图 3-10 QFN20 Pinout4）；V1.2 手册无 QFN20。该版无周边 GND 脚（VSS 为底部焊盘 EPAD）、无 PF5(TK_CMOD)。复核图片与手册提取文本在 `output-qfn20/`。
 
 飞书同步文档（需求、迭代历史、推进过程）：https://rcn5ch61f4jf.feishu.cn/docx/YGXXdkPw4oAdALx4tNKcs86inEe
 
@@ -22,10 +31,14 @@
 ## 目录结构
 
 ```
-src/     主界面 HTML（单文件，零依赖；PDF 解析按需联网加载 pdf.js）
-tools/   gen_symbol.py —— CSV/内置数据 → KiCad 符号 + Altium 引脚表 + 核对文档
-output/  示例生成物（PY32T020 QFN28 符号、引脚表、核对文档）
-docs/    需求说明、迭代历史、推进过程
+src/          QFN28 主界面 HTML（v1.2，单文件零依赖）
+src-qfn20/    QFN20 主界面 HTML（PY32T020F45U7-B，单文件零依赖）
+tools/        gen_symbol.py —— CSV/内置数据 → KiCad 符号 + Altium 引脚表 + 核对文档
+output/       QFN28 示例生成物（符号、引脚表、核对文档）
+output-qfn20/ QFN20 复核资料（手册提取文本、引脚图表头放大图）
+docs/         QFN28 需求说明、迭代历史、推进过程
+docs-qfn20/   QFN20 交接文档（HANDOFF）
+versions/     全部 5 个 QFN28 历史版本 + 版本索引
 ```
 
 ## 快速开始
